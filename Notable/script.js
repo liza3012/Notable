@@ -224,30 +224,79 @@ function showStep(step) {
   // we are looking for
 
   const line = document.getElementById('line');
-  const lineObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        line.classList.add('scale-y-100'); 
-      }
-    });
-  }, { threshold: 0.4 }); 
-  
-  lineObserver.observe(line);
+
+const lineObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // animate in
+      line.classList.add('scale-y-100');
+      line.classList.remove('scale-y-0'); // reset start state
+    } else {
+      // reset when leaving viewport
+      line.classList.remove('scale-y-100');
+      line.classList.add('scale-y-0');
+    }
+  });
+}, { threshold: 0.4 });
+
+lineObserver.observe(line);
 
 
 // Meet our product section
-  window.addEventListener('DOMContentLoaded', () => {
-    const boxes = document.querySelectorAll('.animate-on-scroll');
+window.addEventListener('DOMContentLoaded', () => {
+  const boxes = document.querySelectorAll('.animate-on-scroll');
 
-    const observer2 = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.remove('opacity-0', 'translate-y-10'); // match your initial class
-          entry.target.classList.add('opacity-100', 'translate-y-0');
-          obs.unobserve(entry.target); // animate only once
-        }
-      });
-    }, { threshold: 0.2 });
+  const observer2 = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // animate in
+        entry.target.classList.remove('opacity-0', 'translate-y-10');
+        entry.target.classList.add('opacity-100', 'translate-y-0');
+      } else {
+        // reset when leaving viewport
+        entry.target.classList.remove('opacity-100', 'translate-y-0');
+        entry.target.classList.add('opacity-0', 'translate-y-10');
+      }
+    });
+  }, { threshold: 0.2 });
 
-    boxes.forEach(box => observer2.observe(box));
+  boxes.forEach(box => observer2.observe(box));
+});
+
+
+// Goal and vision
+
+ // Desktop sound toggle
+  const videoDesktop = document.querySelector('#soundToggleDesktop')?.previousElementSibling;
+  const btnDesktop = document.querySelector('#soundToggleDesktop');
+  btnDesktop?.addEventListener('click', () => {
+    videoDesktop.muted = !videoDesktop.muted;
+    btnDesktop.textContent = videoDesktop.muted ? 'Enable sound' : 'Disable sound';
   });
+
+  // Mobile sound toggle
+  const videoMobile = document.querySelector('#leftVideoMobile');
+  const btnMobile = document.querySelector('#soundToggleMobile');
+  btnMobile?.addEventListener('click', () => {
+    videoMobile.muted = !videoMobile.muted;
+    btnMobile.textContent = videoMobile.muted ? 'Enable sound' : 'Disable sound';
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+  const steps = document.querySelectorAll(".step-trigger");
+  const panels = document.querySelectorAll(".step-panel");
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const step = entry.target.dataset.step;
+        panels.forEach(panel => {
+          panel.classList.remove("active");
+        });
+        document.getElementById(`step-${step}`).classList.add("active");
+      }
+    });
+  }, { threshold: 0.6 });
+
+  steps.forEach(step => io.observe(step));
+});
